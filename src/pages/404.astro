@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { sitePath } from '../lib/urls';
+---
+<BaseLayout title="Page not found · Haoran Zhang">
+  <section class="container missing">
+    <h1>Page not found</h1>
+    <p><a href={sitePath('/')}>Return home</a></p>
+  </section>
+</BaseLayout>

@@ -1,0 +1,29 @@
+:root {
+  color-scheme: light;
+  --paper: #f8f9fb;
+  --surface: #ffffff;
+  --ink: #142238;
+  --text: #37475c;
+  --muted: #516176;
+  --line: #d7dee8;
+  --accent: #204e80;
+  --accent-strong: #173c66;
+  --button-ink: #ffffff;
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --sans: 'Segoe UI', Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #131d2a;
+    --surface: #1a2738;
+    --ink: #f0f4fa;
+    --text: #d2dce8;
+    --muted: #aebfd4;
+    --line: #35465b;
+    --accent: #accfff;
+    --accent-strong: #cde3ff;
+    --button-ink: #132033;
+  }
+}

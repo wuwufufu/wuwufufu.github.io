@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+---
+<BaseLayout title="About · Haoran Zhang" description="Education, honors, and interests outside the classroom." active="about">
+  <article class="container interior-page">
+    <header class="interior-header">
+      <h1>About</h1>
+    </header>
+
+    <section class="about-section" aria-labelledby="education">
+      <h2 id="education">Education</h2>
+      <ul class="entry-list">
+        <li class="entry">
+          <div>
+            <h3><a href={site.tsinghuaAI}>Tsinghua University</a></h3>
+            <p>Incoming PhD student, College of AI</p>
+          </div>
+          <span class="entry-date">2027–2032 (expected)</span>
+        </li>
+        <li class="entry">
+          <div>
+            <h3><a href={site.rucStatistics}>Renmin University of China</a></h3>
+            <p>Undergraduate, School of Statistics</p>
+          </div>
+          <span class="entry-date">2023–2027</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="about-section" aria-labelledby="honors">
+      <h2 id="honors">Honors</h2>
+      <ul class="honors-list" role="list">
+        <li>
+          <span class="honor-emoji" aria-hidden="true">🎉</span>
+          <span><time class="honor-date" datetime="2026-10">2026.10</time> <strong>National Scholarship for Undergraduate Students</strong>, Ministry of Education of China</span>
+        </li>
+        <li>
+          <span class="honor-emoji" aria-hidden="true">🎉</span>
+          <span><time class="honor-date" datetime="2025-11">2025.11</time> <strong>Beijing First Prize</strong>, <em>Chinese Mathematics Competition (CMC)</em></span>
+        </li>
+        <li>
+          <span class="honor-emoji" aria-hidden="true">🎉</span>
+          <span><time class="honor-date" datetime="2025-10">2025.10</time> <strong>Special Prize for Academic Excellence (Star of Integrated Innovation)</strong>, Renmin University of China (<em>The ICBC Award for Outstanding Student in Integrated Innovation</em>)</span>
+        </li>
+        <li>
+          <span class="honor-emoji" aria-hidden="true">🎉</span>
+          <span><time class="honor-date" datetime="2024-10">2024.10</time> <strong>National Scholarship for Undergraduate Students</strong>, Ministry of Education of China</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="about-section personal-section" aria-labelledby="outside">
+      <h2 id="outside">Outside the Classroom</h2>
+      <p>I play the dizi (a Chinese bamboo flute) and table tennis, and I enjoy cycling. I hike in Xishan every week.</p>
+    </section>
+  </article>
+</BaseLayout>

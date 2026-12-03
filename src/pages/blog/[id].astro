@@ -1,0 +1,65 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { site } from '../../data/site';
+import { blogDate, getPublishedPosts } from '../../lib/blog';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+<BaseLayout title={post.data.title + ' · ' + site.name} description={post.data.description} active="blog">
+  <article class="container interior-page blog-article">
+    <header class="blog-article-header">
+      <time datetime={post.data.date.toISOString().slice(0, 10)}>{blogDate.format(post.data.date)}</time>
+      <h1>{post.data.title}</h1>
+    </header>
+    <div class="blog-content"><Content /></div>
+  </article>
+</BaseLayout>
+
+<style>
+  .blog-article { max-width: 50rem; }
+
+  .blog-article-header {
+    margin-bottom: 1.75rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .blog-article-header h1 {
+    margin: 0.45rem 0 0;
+    font: 400 clamp(2rem, 5.6vw, 4rem)/1.07 var(--serif);
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+  }
+
+  .blog-article-header time {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .blog-content {
+    font-size: 1.06rem;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+  }
+
+  .blog-content :global(img) {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .blog-content :global(pre) {
+    padding: 1rem;
+    overflow-x: auto;
+  }
+</style>

@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+import { sitePath } from '../lib/urls';
+
+const wechatQr = sitePath(site.wechat.qr);
+---
+<BaseLayout active="home">
+  <section class="container hero" aria-labelledby="home-title">
+    <div class="hero-copy">
+      <h1 id="home-title">{site.name}</h1>
+      <p class="hero-bio">I’m a fourth-year undergraduate studying Data Science in <a href={site.rucStatistics}>the School of Statistics</a> at <a href={site.ruc}>Renmin University of China</a> (<strong>ranked 1st, GPA 3.96/4.0</strong>) and an incoming PhD student at <a href={site.tsinghuaAI}>Tsinghua University’s College of AI</a>, where I’ll be supervised by <a href={site.yinpengDong}>Yinpeng Dong</a> starting in fall 2027.</p>
+      <div class="hero-actions">
+        <a class="contact-link contact-primary" href={'mailto:' + site.email}>Email</a>
+        <details class="wechat-contact">
+          <summary class="contact-link">WeChat</summary>
+          <div class="wechat-card">
+            <p class="wechat-id"><span>WeChat ID</span><strong>{site.wechat.id}</strong></p>
+            <a class="wechat-code" href={wechatQr} target="_blank" rel="noopener noreferrer" aria-label="Open the full-size WeChat QR code">
+              <img src={wechatQr} width="950" height="1295" alt={'WeChat QR code for ' + site.wechat.id} loading="lazy" />
+            </a>
+          </div>
+        </details>
+      </div>
+    </div>
+    <figure class="portrait">
+      <img
+        src={sitePath(site.portrait)}
+        alt="Portrait of Haoran Zhang"
+        width="1122"
+        height="1402"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </figure>
+  </section>
+  <div class="container home-verse">
+    <blockquote lang="zh-CN">
+      <p>墨砚深耕岂偶然，芸窗十载效先贤。</p>
+      <p>立品滋德当胜日，润才抱志趁华年。</p>
+      <p>胸藏丘壑凭风起，笔走龙蛇伴月眠。</p>
+      <p>他日鲲鹏乘浪去，扶摇一举入云天。</p>
+    </blockquote>
+  </div>
+</BaseLayout>

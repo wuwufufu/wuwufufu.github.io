@@ -1,0 +1,49 @@
+---
+import { site } from '../data/site';
+import { sitePath } from '../lib/urls';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  active?: 'home' | 'about' | 'publications' | 'blog';
+}
+
+const { title = site.name, description = site.description, active } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
+const portrait = new URL(sitePath(site.portrait), canonical);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical.href} />
+    <link rel="icon" type="image/svg+xml" href={sitePath('/favicon.svg')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content={portrait.href} />
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="wordmark" href={sitePath('/')}>{site.name}</a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href={sitePath('/')} aria-current={active === 'home' ? 'page' : undefined}>Home</a>
+          <a href={sitePath('/about/')} aria-current={active === 'about' ? 'page' : undefined}>About</a>
+          <a href={sitePath('/publications/')} aria-current={active === 'publications' ? 'page' : undefined}>Publications</a>
+          <a href={sitePath('/blog/')} aria-current={active === 'blog' ? 'page' : undefined}>Blog</a>
+        </nav>
+      </div>
+    </header>
+    <main id="content"><slot /></main>
+    <footer class="site-footer">
+      <div class="container">© {new Date().getFullYear()} {site.name}</div>
+    </footer>
+  </body>
+</html>

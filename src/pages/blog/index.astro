@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { site } from '../../data/site';
+import { blogDate, getPublishedPosts } from '../../lib/blog';
+import { sitePath } from '../../lib/urls';
+
+const posts = await getPublishedPosts();
+---
+<BaseLayout title={'Blog · ' + site.name} description={'Writing by ' + site.name + '.'} active="blog">
+  <article class="container interior-page">
+    <header class="interior-header">
+      <h1>Blog</h1>
+    </header>
+
+    <div class="blog-feed">
+      {posts.length === 0 ? (
+        <p class="blog-empty">Posts will appear here.</p>
+      ) : (
+        <ul class="entry-list" role="list">
+          {posts.map((post) => (
+            <li class="entry">
+              <div>
+                <h2><a href={sitePath('/blog/' + post.id + '/')}>{post.data.title}</a></h2>
+                {post.data.description && <p>{post.data.description}</p>}
+              </div>
+              <time datetime={post.data.date.toISOString().slice(0, 10)}>{blogDate.format(post.data.date)}</time>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .blog-feed {
+    padding-top: 1.65rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .blog-feed h2 {
+    margin: 0;
+    font: 500 clamp(1.3rem, 2.5vw, 1.75rem)/1.3 var(--serif);
+  }
+
+  .blog-empty {
+    margin: 0;
+    color: var(--muted);
+  }
+</style>
