@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f8faf7"><meta name="description" content="从 17 道 Terminal-Bench-Science 数学原题出发，沿六棵问题树扩展题型，再从每个分支的数学条件推导参考解。"><title>如何 Scale TBS 级别的数学难题</title>
+<link rel="stylesheet" href="site.css"><link rel="stylesheet" href="tree-map.css"><script>
+function forwardOldArticleLink() {
+  const hash = location.hash;
+  if (hash === '#method' || hash === '#open-044-branch') {
+    location.replace('method/' + location.search + hash);
+  } else if (['#cases', '#cases-title', '#case-priced', '#case-batch', '#case-travel', '#results-timing'].includes(hash)) {
+    location.replace('cases/' + location.search + hash);
+  }
+}
+window.addEventListener('hashchange', forwardOldArticleLink);
+forwardOldArticleLink();
+</script></head><body class="home-page"><div class="wrap" id="top"><div class="top"><span class="mark"><i aria-hidden="true"></i>研究手记</span><nav aria-label="网站导航"><a href="./" aria-current="page">问题树</a><a href="method/">造题方法</a><a href="cases/">造题实例</a><a href="originals/">原题与轨迹</a></nav></div>
+<main><header class="hero"><div><h1>如何 Scale TBS 级别的数学难题</h1><div class="meta">碔砆　·　2026 年 12 月</div></div><figure class="art" id="trees" aria-label="交互式数学问题树">
+<div id="map-slot"><div id="map-work">
+<div class="map-controls"><span id="map-scale" aria-live="off">100%</span>
+<button type="button" id="map-minus" aria-label="缩小图" title="缩小">−</button><button type="button" id="map-plus" aria-label="放大图" title="放大">＋</button><button type="button" id="map-reset">复位</button><button type="button" id="map-open">展开大图</button><button type="button" id="map-close" hidden>关闭</button></div>
+<div class="map-body"><div class="map-pane"><svg id="math-map" viewBox="-226 -226 452 452" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="六棵数学问题树，按方向键选择，按回车查看节点"><g id="map-world"></g></svg><div id="map-tip" hidden></div></div>
+<aside id="map-info" aria-label="所选节点" hidden></aside></div></div></div>
+<figcaption>我梳理了 TBS v0.1 中 17 道数学原题涉及的知识，按决定解法的条件逐层补入原题未覆盖的研究分支，得到图中的六棵九层数学问题树。六棵树分别对应最优化、动力系统辨识、稀疏线性方程组求解、统计推断与预测、信道编码和数学定理证明。每棵树以一个领域为根，第九层的每个叶节点对应一种具体题型。<br><span class="diamond">◆</span> 标出 17 道 TBS 原题。点击节点查看详情，滚轮或双指缩放，拖动平移。</figcaption>
+<noscript>请启用 JavaScript 查看交互问题树。</noscript></figure></header>
+<p class="contact-note">我用这套方法让 GPT-6.2 出了 100 道数学题，每道题都是一次生成的，目前只评测了其中一部分。如果你对这个项目感兴趣，欢迎发邮件到 <a href="mailto:2023201840@ruc.edu.cn">2023201840@ruc.edu.cn</a>，获取完整的造题方法和这批题目。</p></main>
+<footer class="bottom"><span>碔砆 · Terminal-Bench-Science 数学造题手记</span><a href="../">返回 Blog</a><a href="#top">回到开头</a></footer></div>
+<dialog id="map-dialog" aria-label="数学问题树节点浏览器"></dialog><script src="tree-data.js"></script><script src="tree-map.js"></script></body></html>

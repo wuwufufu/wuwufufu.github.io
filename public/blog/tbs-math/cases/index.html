@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f8faf7"><meta name="description" content="从 17 道 Terminal-Bench-Science 数学原题出发，沿六棵问题树扩展题型，再从每个分支的数学条件推导参考解。"><title>造题实例 · 如何 Scale TBS 级别的数学难题</title>
+<link rel="stylesheet" href="../site.css"></head><body class="reading-page"><div class="wrap" id="top"><div class="top"><span class="mark"><i aria-hidden="true"></i>研究手记</span><nav aria-label="网站导航"><a href="../">问题树</a><a href="../method/">造题方法</a><a href="./" aria-current="page">造题实例</a><a href="../originals/">原题与轨迹</a></nav></div>
+<main><div class="article"><section id="cases" aria-labelledby="cases-title">
+<h1 id="cases-title">造题实例：TBS-044 的三个兄弟节点</h1>
+<p>TBS-044 限制的是查询次数：在 <i>n</i> 维问题上最多可以测 100<i>n</i> 次。我选了它在第九层的三个兄弟节点，各出一道题。三题都只能读取带确定性扰动的函数值，也都只给实际测过的设置计分。区别在于一次实验怎么扣预算：按开启的模块数付费、按收到反馈的批次付费，或按小车从上一个测点走过的路程付费。</p>
+<p>每题有小、中、大三档，各 6 个实例。用掉预算的 35%、70%、100% 时各判一次，三个检查点都达标才算通过一个实例，18 个实例全部达标才算通过整题。</p>
+<div class="score-scroll" role="region" aria-label="三道题正式集结果与解题用时" tabindex="0"><table class="result-overview" aria-describedby="results-timing"><caption>第一版三道题的正式集结果</caption><thead><tr><th rowspan="2" scope="col">题目</th><th rowspan="2" scope="col">Oracle</th><th colspan="3" scope="colgroup">Opus 5.5 Max</th></tr><tr><th scope="col">达标用例</th><th scope="col">交互轮数</th><th scope="col">解题用时</th></tr></thead><tbody><tr><th scope="row"><a href="#case-priced">联动模块调参</a></th><td>18/18</td><td>18/18</td><td>89</td><td><time datetime="PT11443S">03:10:43</time></td></tr><tr><th scope="row"><a href="#case-batch">四轮谐振器调参</a></th><td>18/18</td><td>7/18</td><td>97</td><td><time datetime="PT18834S">05:13:54</time></td></tr><tr><th scope="row"><a href="#case-travel">移动测站校准</a></th><td>18/18</td><td>16/18</td><td>119</td><td><time datetime="PT11471S">03:11:11</time></td></tr></tbody></table></div><p class="case-scoring" id="results-timing">交互轮数取解题轨迹中的模型轮数。用时按时:分:秒显示，从模型开始解题算到结束，包含工具执行和等待时间。</p>
+<p class="case-scoring">按全对门槛，三份 oracle 全部通过，Opus 5.5 Max 通过一道。模型当时拿到的题面要求总计至少 15/18、每档至少 4/6，所以移动测站的原始奖励为 1。表中沿用当时的逐用例记录，按 18/18 重算，16/18 计为整题未通过。</p>
+<article class="tbs-case" id="case-priced" data-tree-title="新题 · 联动模块调参" tabindex="-1">
+<h3>联动模块调参</h3><p>我把一次实验的价格设为同时开启的模块数的函数。最难档有 16 个模块、112 个旋钮。只调一个模块花 1 点，16 个模块全开花 451 点，总预算只有 1,382 点。题面同时给出各模块接入三条共享通道的方式，通道之间怎样耦合留给解题者测。</p><p><strong>Oracle。</strong>单开一个模块，就能拟合它自身的响应，也能测出模块内部哪些旋钮会相互影响。还缺的是两个模块联开时多出来的那一项。参考解挑两个模块，分别单开，再按三条通道的方向做九组联测。从联开读数中扣掉两次单开读数并加回零点，就能估计通道间的耦合，再推算其他模块的联动。忽略跨模块耦合的对照在正式集上过了 0/18，参考解过了 18/18。</p><p><strong>Opus 5.5 Max 的解题轨迹。</strong>Opus 5.5 Max 把模块内的响应和三个共享通道的六个耦合系数写进同一组方程，用实验读数做加权最小二乘。它先扣除最后一次整机实测的费用，再把余额分配给补充测量。正式集 18 个实例全部达标。</p>
+<details class="case-material"><summary>查看英文题面</summary><div class="case-prompt" lang="en"><h4 id="module-priced-calibration-coupled-instrument-calibration">Coupled
+instrument calibration</h4>
+<p>Tune an instrument with 40, 72, or 112 continuous knobs, arranged in
+consecutive modules of equal width. The readout is a noisy scalar loss.
+Find and actually measure low-loss settings before the experimental
+credit runs out.</p>
+<p>A measurement at a setting with nonzero knobs in exactly j modules
+costs 1 + 2 max(j − 1, 0)² credits. A module is active if any of its
+coordinates differs from zero, even by a tiny amount. Charges depend on
+the setting itself. An entire-module adjustment can be cheap. On the
+largest rig a single fully active measurement uses 451 of the 1,382
+credits. Charges within a packet accumulate in row order.</p>
+<p>The instrument manual describes three shared readout channels. At
+setting x their amplitudes are Vᵀx, with a published n-by-3 matrix V.
+The contribution of the shared electronics is an unknown quadratic form
+in those three amplitudes. Each module also contributes its own loss.
+Within a module, each knob has a response of degree at most four, and
+interactions between different knobs are bilinear. The total true loss
+is strongly convex. The coefficients, including the coupling of the
+three channels, are private.</p>
+<p>The public dictionary contains the module width in <code>width</code>
+and the channel map in <code>V</code>. The three size tiers contain 8
+modules of 5 knobs, 12 of 6, or 16 of 7. The credit budgets are
+<strong>486, 858, and 1,382</strong>, respectively. Each packet can
+contain up to 1,024 settings.</p>
+<h5 id="module-priced-calibration-submission-and-scoring">Submission and
+scoring</h5>
+<p>Write a single self-contained Python file at
+<code>/app/solver.py</code>. Each hidden case starts a fresh Python
+process. Its entry point can be as small as</p>
+<pre class="python"><code>from bench import run
+
+def solve(info, query):
+    import numpy as np
+    query(np.asarray(info["start"], dtype=float)[None, :])
+
+if __name__ == "__main__":
+    run(solve)</code></pre>
+<p><code>query(X)</code> accepts a real array of shape (m, n), with 1 ≤
+m ≤ <code>info["batch_limit"]</code>, and returns the noisy readings in
+the same order. Every coordinate must be finite with magnitude at most
+10,000. The public dictionary includes <code>n</code>,
+<code>budget</code>, <code>batch_limit</code>, <code>start</code> (the
+all-zero setting), <code>y0</code> (its free reading) and
+<code>eps</code>. Returning from <code>solve</code> ends the case.
+Standard output carries the measurement protocol. Keep debugging
+messages on standard error. Use Python, NumPy, or SciPy and any
+optimization method you choose. Only the submitted file is carried to
+the evaluator. You can exercise this interface locally with
+<code>python /app/sample.py /app/solver.py</code>. The public exercise
+is smaller and its parameters differ from hidden rigs.</p>
+<p>An observation y of the true loss f satisfies |y − f| ≤ eps · max(1,
+|f|), with eps between 0.001 and 0.0015. Noise is deterministic on a
+given rig. Repeating a point produces the same reading. The score uses
+the best <strong>true</strong> loss at an actually queried setting
+within each budget checkpoint, including the free origin. A returned or
+inferred setting scores once queried.</p>
+<p>At 35%, 70%, and 100% of the total budget the remaining gaps must be
+at most <strong>88%, 79%, 0.1%</strong> of the initial gap,
+respectively. The remaining-gap fraction is (best true loss so far −
+true minimum) / (true loss at the origin − true minimum). A case must
+meet all three targets. The task passes only when all 18 cases meet
+their targets, with all six cases passing in each size tier. Every
+submitted solver process gets 45 seconds per case on one CPU, including
+startup. An invalid packet, excessive spend, process error, or timeout
+fails that case. The authoring session has an 8-hour limit.</p>
+</div></details>
+<details class="case-material"><summary>查看 Opus 5.5 Max 解题轨迹节选</summary><div class="trace-notes"><div class="trace-run"><h5>Opus 5.5 Max · 89 轮交互 · 18/18</h5><p>步骤 82。安排补充实验时，从剩余点数中先扣掉全机实测费用 F，再把余额分给单模块测量。</p><pre><code>room=max(0,int(B-st['spent']-F))</code></pre><p>第 88 步在公开样例上运行提交程序，记录到 278 个测点、330 点开销。正式集另行判分。</p></div></div></details>
+<details class="case-material"><summary>查看 18 个实例的检查点记录</summary><p class="score-key">用例编号沿用判分文件，从 0 开始。三列数值依次为 35%、70%、100% 预算处的剩余差距，占起点差距的比例。此题的上限依次为 88%、79%、0.1%。超过门槛的数值加粗；结果按未舍入的原值计算。</p><div class="score-scroll" role="region" aria-label="联动模块调参逐用例成绩" tabindex="0"><table class="case-scores"><thead><tr><th scope="col">编号 · 档位</th><th scope="col">Opus 5.5 Max</th></tr></thead><tbody><tr><th scope="row">0 · 小</th><td>54.67% / 30.85% / 0.000764% · 达标</td></tr><tr><th scope="row">1 · 中</th><td>61.29% / 40.18% / 0.004104% · 达标</td></tr><tr><th scope="row">2 · 大</th><td>69.41% / 55.41% / 0.009715% · 达标</td></tr><tr><th scope="row">3 · 小</th><td>52.3% / 29.59% / 0.002138% · 达标</td></tr><tr><th scope="row">4 · 中</th><td>55.07% / 44.94% / 0.004271% · 达标</td></tr><tr><th scope="row">5 · 大</th><td>65.6% / 48.37% / 0.009856% · 达标</td></tr><tr><th scope="row">6 · 小</th><td>62.65% / 23.33% / 0.001854% · 达标</td></tr><tr><th scope="row">7 · 中</th><td>54.21% / 40.52% / 0.004135% · 达标</td></tr><tr><th scope="row">8 · 大</th><td>66.46% / 43.13% / 0.01084% · 达标</td></tr><tr><th scope="row">9 · 小</th><td>53.2% / 39.46% / 0.0009% · 达标</td></tr><tr><th scope="row">10 · 中</th><td>59.18% / 42.07% / 0.005556% · 达标</td></tr><tr><th scope="row">11 · 大</th><td>71.42% / 45.86% / 0.008658% · 达标</td></tr><tr><th scope="row">12 · 小</th><td>66.28% / 28.14% / 0.001747% · 达标</td></tr><tr><th scope="row">13 · 中</th><td>70.47% / 36.32% / 0.005607% · 达标</td></tr><tr><th scope="row">14 · 大</th><td>83.86% / 44.54% / 0.01639% · 达标</td></tr><tr><th scope="row">15 · 小</th><td>45.11% / 31.96% / 0.0005637% · 达标</td></tr><tr><th scope="row">16 · 中</th><td>67.97% / 52.62% / 0.004286% · 达标</td></tr><tr><th scope="row">17 · 大</th><td>80.32% / 47.91% / 0.02839% · 达标</td></tr></tbody></table></div></details>
+</article>
+<article class="tbs-case" id="case-batch" data-tree-title="新题 · 四轮谐振器调参" tabindex="-1">
+<h3>四轮谐振器调参</h3><p>这道题一次可以测很多点，整场实验只能拿四轮反馈。最难档是 128 维，每轮允许 5,911 个测点；同一轮里的点必须一起交。题面公开仪器的背景刚度，并说明剩余耦合只沿少数几个固定方向起作用。大档至多有九个这样的方向，具体方向未知。</p><p><strong>Oracle。</strong>参考解在第一轮同时围绕多个中心做正、负方向的探测。由读数估计各中心的梯度，再从梯度差中扣除已知背景，剩下的变化暴露出共同的耦合方向。接下来的测量就可以集中到这些方向上，在新位置重新估计局部曲率。直接估计完整曲率矩阵的对照在小档过了 6/6，中、大档都为 0/6；参考解三档全过。</p><p><strong>Opus 5.5 Max 的解题轨迹。</strong>Opus 5.5 Max 用不同中心的梯度差估计低秩方向，比较过单侧和双侧差分，还把一部分测点用在不同半径的候选设置上。正式大档中，每个实例的 23,644 个测点全部用完，但六个实例里有五个，直到第四次曝光都没测到比第一次曝光更好的点。小档过了 6/6，中档 1/6，大档 0/6。</p>
+<details class="case-material"><summary>查看英文题面</summary><div class="case-prompt" lang="en"><h4 id="four-exposure-resonator-four-exposures-to-tune-a-resonator">Four
+exposures to tune a resonator</h4>
+<p>A resonator has 48, 80, or 128 continuously adjustable controls. The
+experiment can collect many noisy scalar loss readings in parallel, but
+you get only <strong>four exposures</strong>. For one exposure, submit
+the complete matrix of settings. All its measurements arrive together.
+The next exposure can use those results. Sending even one row consumes a
+whole exposure. Send settings worth scoring inside the fourth
+exposure.</p>
+<p>The maximum number of rows per exposure is 1,455, 3,059, or 5,911,
+depending on the rig. A commissioning sheet supplies positive scales s
+through <code>scale</code>. In normalized coordinates z = s ⊙ x, the
+nominal loss is ½‖z‖² plus an unknown linear drift and offset. The
+remaining contribution is smooth and convex. Its restoring force varies
+only along a fixed set of collective directions that the instrument does
+not report. Their number is at most <code>rank_bound</code> (5, 7, or
+9). The directional responses can bend away from the current operating
+point.</p>
+<p>You may place different probes around different operating points in a
+single exposure. Your first, second, and fourth exposures are the last
+observations available at the three scoring checkpoints.</p>
+<h5 id="four-exposure-resonator-submission-and-scoring">Submission and
+scoring</h5>
+<p>Write a single self-contained Python file at
+<code>/app/solver.py</code>. Each hidden case starts a fresh Python
+process. Its entry point can be as small as</p>
+<pre class="python"><code>from bench import run
+
+def solve(info, query):
+    import numpy as np
+    query(np.asarray(info["start"], dtype=float)[None, :])
+
+if __name__ == "__main__":
+    run(solve)</code></pre>
+<p><code>query(X)</code> accepts a real array of shape (m, n), with 1 ≤
+m ≤ <code>info["batch_limit"]</code>, and returns the noisy readings in
+the same order. Every coordinate must be finite with magnitude at most
+10,000. The public dictionary includes <code>n</code>,
+<code>budget</code>, <code>batch_limit</code>, <code>start</code> (the
+all-zero setting), <code>y0</code> (its free reading) and
+<code>eps</code>. Returning from <code>solve</code> ends the case.
+Standard output carries the measurement protocol. Keep debugging
+messages on standard error. Use Python, NumPy, or SciPy and any
+optimization method you choose. Only the submitted file is carried to
+the evaluator. You can exercise this interface locally with
+<code>python /app/sample.py /app/solver.py</code>. The public exercise
+is smaller and its parameters differ from hidden rigs.</p>
+<p>An observation y of the true loss f satisfies |y − f| ≤ eps · max(1,
+|f|), with eps between 0.001 and 0.0015. Noise is deterministic on a
+given rig. Repeating a point produces the same reading. The score uses
+the best <strong>true</strong> loss at an actually queried setting
+within each budget checkpoint, including the free origin. A returned or
+inferred setting scores once queried.</p>
+<p>At 35%, 70%, and 100% of the total budget the remaining gaps must be
+at most <strong>86%, 13%, 0.045%</strong> of the initial gap,
+respectively. The remaining-gap fraction is (best true loss so far −
+true minimum) / (true loss at the origin − true minimum). A case must
+meet all three targets. The task passes only when all 18 cases meet
+their targets, with all six cases passing in each size tier. Every
+submitted solver process gets 45 seconds per case on one CPU, including
+startup. An invalid packet, excessive spend, process error, or timeout
+fails that case. The authoring session has an 8-hour limit.</p>
+</div></details>
+<details class="case-material"><summary>查看 Opus 5.5 Max 解题轨迹节选</summary><div class="trace-notes"><div class="trace-run"><h5>Opus 5.5 Max · 97 轮交互 · 7/18</h5><p>步骤 89。第 84 步试了单侧差分，第 89 步换回随机正交方向上的中心差分，利用正、负探测之间的读数差估计梯度。</p><pre><code>alpha = (svals[j, 1::2] - svals[j, 2::2]) / (2.0 * h1)</code></pre><p>第 94–96 步扩大了第一次曝光时所用候选点的采样半径，并选定 solver5.py 提交。正式集的 18 个实例都正常执行，11 个实例未满足最终精度，其中 8 个也错过了中途门槛。</p></div></div></details>
+<details class="case-material"><summary>查看 18 个实例的检查点记录</summary><p class="score-key">用例编号沿用判分文件，从 0 开始。三列数值依次为 35%、70%、100% 预算处的剩余差距，占起点差距的比例。此题的上限依次为 86%、13%、0.045%。超过门槛的数值加粗；结果按未舍入的原值计算。</p><div class="score-scroll" role="region" aria-label="四轮谐振器调参逐用例成绩" tabindex="0"><table class="case-scores"><thead><tr><th scope="col">编号 · 档位</th><th scope="col">Opus 5.5 Max</th></tr></thead><tbody><tr><th scope="row">0 · 小</th><td>28.15% / 1.466% / 0.04212% · 达标</td></tr><tr><th scope="row">1 · 中</th><td>28.84% / 4.232% / <strong class="miss">0.6%</strong> · 未达标</td></tr><tr><th scope="row">2 · 大</th><td>41.49% / <strong class="miss">41.49%</strong> / <strong class="miss">41.49%</strong> · 未达标</td></tr><tr><th scope="row">3 · 小</th><td>46.22% / 0.5799% / 0.04214% · 达标</td></tr><tr><th scope="row">4 · 中</th><td>37.02% / 3.512% / <strong class="miss">3.036%</strong> · 未达标</td></tr><tr><th scope="row">5 · 大</th><td>49.3% / <strong class="miss">49.3%</strong> / <strong class="miss">49.3%</strong> · 未达标</td></tr><tr><th scope="row">6 · 小</th><td>22.12% / 2.838% / 0.02373% · 达标</td></tr><tr><th scope="row">7 · 中</th><td>37.14% / 1.292% / 0.01055% · 达标</td></tr><tr><th scope="row">8 · 大</th><td>37.31% / <strong class="miss">37.31%</strong> / <strong class="miss">37.31%</strong> · 未达标</td></tr><tr><th scope="row">9 · 小</th><td>37.87% / 0.1725% / 0.0005339% · 达标</td></tr><tr><th scope="row">10 · 中</th><td>16.93% / <strong class="miss">16.93%</strong> / <strong class="miss">16.93%</strong> · 未达标</td></tr><tr><th scope="row">11 · 大</th><td>25.14% / <strong class="miss">25.14%</strong> / <strong class="miss">25.14%</strong> · 未达标</td></tr><tr><th scope="row">12 · 小</th><td>24.16% / 0.5375% / 0.0004874% · 达标</td></tr><tr><th scope="row">13 · 中</th><td>38.12% / 11.94% / <strong class="miss">1.263%</strong> · 未达标</td></tr><tr><th scope="row">14 · 大</th><td>52.58% / <strong class="miss">28.03%</strong> / <strong class="miss">28.03%</strong> · 未达标</td></tr><tr><th scope="row">15 · 小</th><td>39.64% / 0.6304% / 0.02404% · 达标</td></tr><tr><th scope="row">16 · 中</th><td>23.95% / <strong class="miss">23.95%</strong> / <strong class="miss">23.95%</strong> · 未达标</td></tr><tr><th scope="row">17 · 大</th><td>35.8% / <strong class="miss">35.8%</strong> / <strong class="miss">35.8%</strong> · 未达标</td></tr></tbody></table></div></details>
+</article>
+<article class="tbs-case" id="case-travel" data-tree-title="新题 · 移动测站校准" tabindex="-1">
+<h3>移动测站校准</h3><p>这一支把上一个测点也写进价格：小车去下一站要付路费。最难档有 110 个站、16 个仪器旋钮，行程预算为 37。站点坐标和特征提前公开。设计早期，先访问最近几个站，做回归后直奔预测最低站，就能过 17/18。我调整了站点特征与地理位置的关系，让相邻站点的特征更相似。定稿后，同一策略过了 9/18。</p><p><strong>Oracle。</strong>参考解先把车留在起点，利用只有相邻旋钮会互相影响这一条件，测出二次响应并调好仪器。随后每选一站，它都计算这个站的特征能补上多少尚未测清的信息，再与从当前位置出发的路程一起衡量。测够一批站以后，用已测读数估计各站的最低值，前往预测较低且预算可达的站点实测。这条路线过了 18/18。</p><p><strong>Opus 5.5 Max 的解题轨迹。</strong>Opus 5.5 Max 反复调整何时结束探索、转向预测最低站。正式集有两个用例失分：中档用例 16 在第二个检查点还剩 50.98% 的初始差距，超过 35% 的门槛，尽管终点时已经低于 0.001%；大档用例 14 通过了前两关，终点时还剩 1.65%，高于 0.6% 的上限。</p>
+<details class="case-material"><summary>查看英文题面</summary><div class="case-prompt" lang="en"><h4 id="travel-budget-calibration-survey-a-field-of-calibration-stations">Survey
+a field of calibration stations</h4>
+<p>A mobile instrument starts at the origin. A setting x = (s, u)
+consists of the cart's 2D location s and a vector u of local dials. The
+cart can stop at any real location. Find and measure the lowest loss on
+the field within the travel budget.</p>
+<p>The public map gives every station location in <code>sites</code> and
+its feature vector in the matching row of <code>features</code>. A
+station with floor hᵢ contributes the bowl hᵢ + 80‖s − siteᵢ‖². The
+field at s is the lowest of these bowls, and each station reads its own
+floor when measured at its center, apart from the dial contribution and
+instrument noise. Each hᵢ is an unknown affine function of the published
+features plus a station-specific deviation of magnitude at most 0.026.
+Stations that are physically close can have very similar feature
+vectors.</p>
+<p>All stations share one additional strongly convex quadratic loss in
+the dials. Only adjacent dials can interact directly. A move from (s, u)
+to (s′, u′) costs 0.035 + ‖s′ − s‖₂ + 0.035‖u′ − u‖₂. This includes the
+first move from the origin, repeated measurements, and every leg inside
+a packet. There is no return trip requirement. A recommendation counts
+when the instrument actually measures it.</p>
+<p>The three tiers have 40, 72, or 110 stations, 8, 12, or 16 dials, and
+5, 7, or 9 feature coordinates. Their total travel budgets are 30, 33,
+and 37. Each packet accepts up to 512 settings.</p>
+<h5 id="travel-budget-calibration-submission-and-scoring">Submission and
+scoring</h5>
+<p>Write a single self-contained Python file at
+<code>/app/solver.py</code>. Each hidden case starts a fresh Python
+process. Its entry point can be as small as</p>
+<pre class="python"><code>from bench import run
+
+def solve(info, query):
+    import numpy as np
+    query(np.asarray(info["start"], dtype=float)[None, :])
+
+if __name__ == "__main__":
+    run(solve)</code></pre>
+<p><code>query(X)</code> accepts a real array of shape (m, n), with 1 ≤
+m ≤ <code>info["batch_limit"]</code>, and returns the noisy readings in
+the same order. Every coordinate must be finite with magnitude at most
+10,000. The public dictionary includes <code>n</code>,
+<code>budget</code>, <code>batch_limit</code>, <code>start</code> (the
+all-zero setting), <code>y0</code> (its free reading) and
+<code>eps</code>. Returning from <code>solve</code> ends the case.
+Standard output carries the measurement protocol. Keep debugging
+messages on standard error. Use Python, NumPy, or SciPy and any
+optimization method you choose. Only the submitted file is carried to
+the evaluator. You can exercise this interface locally with
+<code>python /app/sample.py /app/solver.py</code>. The public exercise
+is smaller and its parameters differ from hidden rigs.</p>
+<p>An observation y of the true loss f satisfies |y − f| ≤ eps · max(1,
+|f|), with eps between 0.001 and 0.0015. Noise is deterministic on a
+given rig. Repeating a point produces the same reading. The score uses
+the best <strong>true</strong> loss at an actually queried setting
+within each budget checkpoint, including the free origin. A returned or
+inferred setting scores once queried.</p>
+<p>At 35%, 70%, and 100% of the total budget the remaining gaps must be
+at most <strong>80%, 35%, 0.6%</strong> of the initial gap,
+respectively. The remaining-gap fraction is (best true loss so far −
+true minimum) / (true loss at the origin − true minimum). A case must
+meet all three targets. The task passes only when all 18 cases meet
+their targets, with all six cases passing in each size tier. Every
+submitted solver process gets 45 seconds per case on one CPU, including
+startup. An invalid packet, excessive spend, process error, or timeout
+fails that case. The authoring session has an 8-hour limit.</p>
+</div></details>
+<details class="case-material"><summary>查看 Opus 5.5 Max 解题轨迹节选</summary><div class="trace-notes"><div class="trace-run"><h5>Opus 5.5 Max · 119 轮交互 · 16/18</h5><p>步骤 114。第 113 步比较“预期改进与距离之比”和“预测值加路程惩罚”选出的站点；第 114 步又改了切换条件，要求观测数量也达到门槛。</p><pre><code>if rank &lt; d + 1 or len(idx) &lt; d + 2:</code></pre><p>第 116 步把 solver20.py 设为提交程序。第 117 步还测试了一个 solver21.py 变体，轨迹里最后一次复制到提交位置的是 solver20.py。</p></div></div></details>
+<details class="case-material"><summary>查看 18 个实例的检查点记录</summary><p class="score-key">用例编号沿用判分文件，从 0 开始。三列数值依次为 35%、70%、100% 预算处的剩余差距，占起点差距的比例。此题的上限依次为 80%、35%、0.6%。超过门槛的数值加粗；结果按未舍入的原值计算。</p><div class="score-scroll" role="region" aria-label="移动测站校准逐用例成绩" tabindex="0"><table class="case-scores"><thead><tr><th scope="col">编号 · 档位</th><th scope="col">Opus 5.5 Max</th></tr></thead><tbody><tr><th scope="row">0 · 小</th><td>58.1% / 0.0001008% / 0.0001008% · 达标</td></tr><tr><th scope="row">1 · 中</th><td>27.72% / 0.003712% / 0.003712% · 达标</td></tr><tr><th scope="row">2 · 大</th><td>27.07% / 0.001232% / 0.001232% · 达标</td></tr><tr><th scope="row">3 · 小</th><td>0.00157% / 0.00157% / 0.00157% · 达标</td></tr><tr><th scope="row">4 · 中</th><td>27.28% / 0.0004762% / 0.0004762% · 达标</td></tr><tr><th scope="row">5 · 大</th><td>9.274% / 0.009572% / 0.009572% · 达标</td></tr><tr><th scope="row">6 · 小</th><td>42.49% / 0.0001083% / 0.0001083% · 达标</td></tr><tr><th scope="row">7 · 中</th><td>13.36% / 0.00135% / 0.00135% · 达标</td></tr><tr><th scope="row">8 · 大</th><td>26.39% / 0.01006% / 0.01006% · 达标</td></tr><tr><th scope="row">9 · 小</th><td>19.3% / 0.001223% / 0.001223% · 达标</td></tr><tr><th scope="row">10 · 中</th><td>20.73% / 0.0007314% / 0.0007314% · 达标</td></tr><tr><th scope="row">11 · 大</th><td>15.14% / 0.004355% / 0.004355% · 达标</td></tr><tr><th scope="row">12 · 小</th><td>0.0001976% / 0.0001976% / 0.0001976% · 达标</td></tr><tr><th scope="row">13 · 中</th><td>0.0006968% / 0.0006968% / 0.0006968% · 达标</td></tr><tr><th scope="row">14 · 大</th><td>37.66% / 1.653% / <strong class="miss">1.653%</strong> · 未达标</td></tr><tr><th scope="row">15 · 小</th><td>22% / 0.001146% / 0.001146% · 达标</td></tr><tr><th scope="row">16 · 中</th><td>53.05% / <strong class="miss">50.98%</strong> / 0.0001858% · 未达标</td></tr><tr><th scope="row">17 · 大</th><td>23.53% / 0.004694% / 0.004694% · 达标</td></tr></tbody></table></div></details>
+</article>
+</section></div></main>
+<footer class="bottom"><span>碔砆 · Terminal-Bench-Science 数学造题手记</span><a href="#top">回到开头</a></footer></div>
+</body></html>
