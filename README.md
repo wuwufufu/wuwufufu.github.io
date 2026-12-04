@@ -22,13 +22,16 @@ Create a Markdown file in `src/content/blog`, using its filename as the URL slug
 title: Your post title
 date: 2026-12-04
 description: An optional summary for the blog index.
+cover:
+  src: /images/blog/your-post.webp
+  alt: A short description of the cover image.
 draft: true
 ---
 
 Write the post here.
 ```
 
-Set `draft: false` to publish the post.
+Put cover images in `public/images/blog` and use the path shown in the example. The `cover` field is optional. Set `draft: false` to publish the post.
 
 ## Publishing
 
