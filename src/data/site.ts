@@ -7,5 +7,6 @@ export const site = {
   ruc: 'https://www.ruc.edu.cn/',
   rucStatistics: 'https://stat.ruc.edu.cn/EN/index.htm',
   tsinghuaAI: 'https://collegeai.tsinghua.edu.cn/en/',
+  tStarLab: 'https://collegeai.tsinghua.edu.cn/kxyj/ktzjs/T_STAR_Lab.htm',
   yinpengDong: 'https://dongyp13.github.io/',
 } as const;

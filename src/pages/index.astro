@@ -9,7 +9,12 @@ const wechatQr = sitePath(site.wechat.qr);
   <section class="container hero" aria-labelledby="home-title">
     <div class="hero-copy">
       <h1 id="home-title">{site.name}</h1>
-      <p class="hero-bio">I’m a fourth-year undergraduate studying Data Science in <a href={site.rucStatistics}>the School of Statistics</a> at <a href={site.ruc}>Renmin University of China</a> (<strong>ranked 1st, GPA 3.96/4.0</strong>) and an incoming PhD student at <a href={site.tsinghuaAI}>Tsinghua University’s College of AI</a>, where I’ll be supervised by <a href={site.yinpengDong}>Yinpeng Dong</a> starting in fall 2027.</p>
+      <p class="hero-bio">
+        I’m a fourth-year undergraduate studying Data Science in <a href={site.rucStatistics}>the School of Statistics</a> at{' '}
+        <a href={site.ruc}>Renmin University of China</a> (<strong>ranked 1st, GPA 3.96/4.0</strong>) and an incoming PhD student in the{' '}
+        <a href={site.tStarLab}>T-STAR Lab</a> at <a href={site.tsinghuaAI}>Tsinghua University’s College of AI</a>, where I’ll be supervised by{' '}
+        <a href={site.yinpengDong}>Yinpeng Dong</a> starting in fall 2027.
+      </p>
       <div class="hero-actions">
         <a class="contact-link contact-primary" href={'mailto:' + site.email}>Email</a>
         <details class="wechat-contact">
