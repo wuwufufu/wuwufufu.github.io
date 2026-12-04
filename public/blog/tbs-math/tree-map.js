@@ -3,6 +3,7 @@
  const byId = id => document.getElementById(id);
  const svg = byId('math-map'), world = byId('map-world'), dialog = byId('map-dialog');
  const work = byId('map-work'), info = byId('map-info'), pane = svg.parentElement, tip = byId('map-tip');
+ const isPreview = document.documentElement.classList.contains('tree-preview');
  const palette = ['#145d49','#486c93','#817445','#795f83','#4b7971','#985840'];
  const ns = 'http://www.w3.org/2000/svg', limit = 32;
  const nodes = treeRecords.map((r,id) => ({...r,id,children:[]}));
@@ -128,7 +129,12 @@
  byId('map-plus').onclick=()=>zoomAt(view.k*1.6);
  byId('map-minus').onclick=()=>zoomAt(view.k/1.6);
  byId('map-reset').onclick=()=>{view={x:0,y:0,k:1};applyView();selected=0;rove(0);highlight(0);tip.hidden=true;if(dialog.open)writeDetails(0);};
- svg.addEventListener('wheel',e=>{e.preventDefault();const d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?250:1);zoomAt(view.k*Math.exp(Math.max(-1,Math.min(1,-d*.002))),e.clientX,e.clientY);},{passive:false});
+ svg.addEventListener('wheel', e => {
+   if (isPreview && !dialog.open) return;
+   e.preventDefault();
+   const d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 250 : 1);
+   zoomAt(view.k * Math.exp(Math.max(-1, Math.min(1, -d * .002))), e.clientX, e.clientY);
+ }, {passive:false});
  function pick(x,y){
    const p=toMap(x,y);const scale=svg.getScreenCTM().a*view.k;let best=-1,dist=Infinity;
    if(Math.hypot(p.x,p.y)<17)return 0;

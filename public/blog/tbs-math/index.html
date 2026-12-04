@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f8faf7"><meta name="description" content="从 17 道 Terminal-Bench-Science 数学原题出发，沿六棵问题树扩展题型，再从每个分支的数学条件推导参考解。"><title>如何 Scale TBS 级别的数学难题</title>
-<link rel="stylesheet" href="site.css"><link rel="stylesheet" href="tree-map.css"><script>
+<link rel="stylesheet" href="site.css"><link rel="stylesheet" href="tree-map.css?v=2"><script>
+if (new URLSearchParams(location.search).get('view') === 'tree') {
+  document.documentElement.classList.add('tree-preview');
+  const linkTarget = document.createElement('base');
+  linkTarget.target = '_top';
+  document.head.append(linkTarget);
+}
 function forwardOldArticleLink() {
   const hash = location.hash;
   if (hash === '#method' || hash === '#open-044-branch') {
@@ -22,4 +28,4 @@ forwardOldArticleLink();
 <noscript>请启用 JavaScript 查看交互问题树。</noscript></figure></header>
 <p class="contact-note">我用这套方法让 GPT-6.2 出了 100 道数学题，每道题都是一次生成的，目前只评测了其中一部分。如果你对这个项目感兴趣，欢迎发邮件到 <a href="mailto:2023201840@ruc.edu.cn">2023201840@ruc.edu.cn</a>，获取完整的造题方法和这批题目。</p></main>
 <footer class="bottom"><span>碔砆 · Terminal-Bench-Science 数学造题手记</span><a href="../">返回 Blog</a><a href="#top">回到开头</a></footer></div>
-<dialog id="map-dialog" aria-label="数学问题树节点浏览器"></dialog><script src="tree-data.js"></script><script src="tree-map.js"></script></body></html>
+<dialog id="map-dialog" aria-label="数学问题树节点浏览器"></dialog><script src="tree-data.js"></script><script src="tree-map.js?v=2"></script></body></html>

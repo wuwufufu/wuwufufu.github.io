@@ -3,6 +3,7 @@ import { render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { site } from '../../data/site';
 import { blogDate, getPublishedPosts } from '../../lib/blog';
+import { sitePath } from '../../lib/urls';
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
@@ -14,20 +15,37 @@ interface Props {
 }
 
 const { post } = Astro.props;
+const { title, description, date, lead, interactive } = post.data;
 const { Content } = await render(post);
 ---
-<BaseLayout title={post.data.title + ' · ' + site.name} description={post.data.description} active="blog">
-  <article class="container interior-page blog-article">
+<BaseLayout title={title + ' · ' + site.name} description={description} active="blog">
+  <article class:list={['container interior-page blog-article', { 'with-interactive': interactive }]}>
     <header class="blog-article-header">
-      <time datetime={post.data.date.toISOString().slice(0, 10)}>{blogDate.format(post.data.date)}</time>
-      <h1>{post.data.title}</h1>
+      <time datetime={date.toISOString().slice(0, 10)}>{blogDate.format(date)}</time>
+      <h1>{title}</h1>
+      {lead && <p class="article-lead">{lead}</p>}
     </header>
+    {interactive && (
+      <section class="article-interactive" aria-labelledby="interactive-title">
+        <div class="interactive-copy">
+          <h2 id="interactive-title">{interactive.title}</h2>
+          <p>{interactive.description}</p>
+          <a class="interactive-link" href={sitePath(interactive.link.href)}>{interactive.link.label}</a>
+        </div>
+        <iframe class="interactive-frame" src={sitePath(interactive.src)} title={interactive.title} loading="lazy"></iframe>
+      </section>
+    )}
     <div class="blog-content"><Content /></div>
   </article>
 </BaseLayout>
 
 <style>
   .blog-article { max-width: 50rem; }
+
+  .blog-article.with-interactive {
+    max-width: 65rem;
+    padding-block-start: clamp(2.25rem, 6vh, 4rem);
+  }
 
   .blog-article-header {
     margin-bottom: 1.75rem;
@@ -47,11 +65,92 @@ const { Content } = await render(post);
     font-size: 0.9rem;
   }
 
+  .with-interactive .blog-article-header {
+    margin-bottom: 1.65rem;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .with-interactive .blog-article-header h1 {
+    font-size: clamp(2rem, 4.9vw, 3.5rem);
+    text-wrap: balance;
+  }
+
+  .article-lead {
+    max-width: 64ch;
+    margin: 1rem 0 0;
+    color: var(--text);
+    font-size: clamp(1.06rem, 1.6vw, 1.18rem);
+    line-height: 1.7;
+  }
+
+  .article-interactive {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: clamp(1.8rem, 4vw, 2.8rem);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 0.65rem;
+    background: var(--surface);
+  }
+
+  .interactive-copy {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 0.85rem;
+    padding: clamp(1.15rem, 3.4vw, 2.5rem);
+  }
+
+  .interactive-copy h2,
+  .blog-content :global(h2) {
+    margin: 0;
+    font: 500 clamp(1.45rem, 3vw, 2.05rem)/1.2 var(--serif);
+    letter-spacing: -0.025em;
+  }
+
+  .interactive-copy h2 { font-size: clamp(1.4rem, 2.4vw, 1.85rem); }
+
+  .interactive-copy p {
+    max-width: 37ch;
+    margin: 0;
+    color: var(--text);
+  }
+
+  .interactive-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 0.35rem;
+    color: var(--accent);
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .interactive-link:hover {
+    border-color: var(--accent);
+    color: var(--accent-strong);
+  }
+
+  .interactive-frame {
+    display: block;
+    width: 100%;
+    height: clamp(19rem, 76vw, 26rem);
+    border: 0;
+    background: #f8faf7;
+  }
+
   .blog-content {
+    max-width: 68ch;
     font-size: 1.06rem;
     line-height: 1.75;
     overflow-wrap: anywhere;
   }
+
+  .blog-content :global(h2:not(:first-child)) { margin-top: 2rem; }
 
   .blog-content :global(img) {
     max-width: 100%;
@@ -61,5 +160,10 @@ const { Content } = await render(post);
   .blog-content :global(pre) {
     padding: 1rem;
     overflow-x: auto;
+  }
+
+  @media (min-width: 50rem) {
+    .article-interactive { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr); }
+    .interactive-frame { height: 28rem; }
   }
 </style>
