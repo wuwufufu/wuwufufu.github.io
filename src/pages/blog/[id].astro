@@ -17,6 +17,10 @@ interface Props {
 const { post } = Astro.props;
 const { title, description, date, lead, interactive } = post.data;
 const { Content } = await render(post);
+
+function resolveInteractiveUrl(url: string) {
+  return url.startsWith('/') ? sitePath(url) : url;
+}
 ---
 <BaseLayout title={title + ' · ' + site.name} description={description} active="blog">
   <article class:list={['container interior-page blog-article', { 'with-interactive': interactive }]}>
@@ -30,9 +34,9 @@ const { Content } = await render(post);
         <div class="interactive-copy">
           <h2 id="interactive-title">{interactive.title}</h2>
           <p>{interactive.description}</p>
-          <a class="interactive-link" href={sitePath(interactive.link.href)}>{interactive.link.label}</a>
+          <a class="interactive-link" href={resolveInteractiveUrl(interactive.link.href)}>{interactive.link.label}</a>
         </div>
-        <iframe class="interactive-frame" src={sitePath(interactive.src)} title={interactive.title} loading="lazy"></iframe>
+        <iframe class="interactive-frame" src={resolveInteractiveUrl(interactive.src)} title={interactive.title} loading="lazy"></iframe>
       </section>
     )}
     <div class="blog-content"><Content /></div>

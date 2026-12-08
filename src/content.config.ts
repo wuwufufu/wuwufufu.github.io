@@ -2,6 +2,11 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+const interactiveUrl = z.union([
+  z.string().startsWith('/'),
+  z.url({ protocol: /^https$/ }),
+]);
+
 const blog = defineCollection({
   loader: glob({ base: './src/content/blog', pattern: '*.md' }),
   schema: z.object({
@@ -14,11 +19,11 @@ const blog = defineCollection({
       alt: z.string(),
     }).optional(),
     interactive: z.object({
-      src: z.string().startsWith('/'),
+      src: interactiveUrl,
       title: z.string(),
       description: z.string(),
       link: z.object({
-        href: z.string().startsWith('/'),
+        href: interactiveUrl,
         label: z.string(),
       }),
     }).optional(),

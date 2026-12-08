@@ -7,11 +7,11 @@ cover:
   src: /images/blog/frontierecon.webp
   alt: Scatterplot of FrontierEcon’s 30 source studies by research-tree size and depth, colored by empirical paradigm.
 interactive:
-  src: /blog/frontierecon/?view=corpus
+  src: https://frontierecon.github.io/?view=corpus
   title: Explore the task corpus
   description: Compare the size and depth of research trees across four empirical paradigms. Select a study to open its task materials.
   link:
-    href: /blog/frontierecon/
+    href: https://frontierecon.github.io/
     label: Open FrontierEcon
 ---
 
@@ -23,6 +23,6 @@ Agents receive a research brief, documented data, and a blank **Epistemic Resear
 
 The benchmark scores eight systems across 1,603 primary checkpoints. With each study weighted equally, GPT-6.2 Astra with Codex achieves **80.7% Substantive Rigor** and **18.7% Top-5 Mastery**. It reaches Top-5 Mastery on **16 of 223 diagnostic checkpoints (7.2%)**.
 
-- [Browse all 30 tasks](../frontierecon/#tasks)
-- [Compare the models and scoring averages](../frontierecon/#leaderboard)
-- [Explore task-level results and research stages](../frontierecon/#analysis)
+- [Browse all 30 tasks](https://frontierecon.github.io/#tasks)
+- [Compare the models and scoring averages](https://frontierecon.github.io/#leaderboard)
+- [Explore task-level results and research stages](https://frontierecon.github.io/#analysis)
