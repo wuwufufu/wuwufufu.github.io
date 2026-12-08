@@ -17,6 +17,7 @@ const blog = defineCollection({
     cover: z.object({
       src: z.string().startsWith('/'),
       alt: z.string(),
+      fit: z.enum(['cover', 'contain']).optional(),
     }).optional(),
     interactive: z.object({
       src: interactiveUrl,

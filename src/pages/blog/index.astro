@@ -25,7 +25,7 @@ const posts = await getPublishedPosts();
               <li>
                 <a class:list={['blog-card', { 'with-cover': cover }]} href={sitePath('/blog/' + post.id + '/')} aria-labelledby={titleId}>
                   {cover && (
-                    <div class="blog-cover">
+                    <div class:list={['blog-cover', { 'blog-cover--contain': cover.fit === 'contain' }]}>
                       <img src={sitePath(cover.src)} alt={cover.alt} loading={index === 0 ? 'eager' : 'lazy'} decoding="async" />
                     </div>
                   )}
@@ -97,6 +97,19 @@ const posts = await getPublishedPosts();
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  .blog-cover--contain {
+    display: grid;
+    align-items: center;
+    aspect-ratio: auto;
+    background: #fff;
+  }
+
+  .blog-cover--contain img {
+    position: static;
+    height: auto;
+    object-fit: contain;
   }
 
   .blog-card-copy {

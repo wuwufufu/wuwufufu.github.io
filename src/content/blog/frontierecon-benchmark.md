@@ -4,8 +4,9 @@ date: 2026-12-08
 description: An interactive benchmark with 30 empirical studies, research trees, and results for eight AI agent systems.
 lead: FrontierEcon evaluates AI agents on end-to-end empirical economics research. It draws on 30 studies published or released online in 2026 across economics’ top five journals.
 cover:
-  src: /images/blog/frontierecon.webp
-  alt: Scatterplot of FrontierEcon’s 30 source studies by research-tree size and depth, colored by empirical paradigm.
+  src: /images/blog/frontierecon-results.webp
+  alt: FrontierEcon’s three-gate quality waterfall and leaderboard comparing end-to-end and conditional scores.
+  fit: contain
 interactive:
   src: https://frontierecon.github.io/?view=corpus
   title: Explore the task corpus
