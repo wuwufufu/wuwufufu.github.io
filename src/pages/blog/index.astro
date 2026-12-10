@@ -18,12 +18,12 @@ const posts = await getPublishedPosts();
       ) : (
         <ul class="entry-list blog-posts" role="list">
           {posts.map((post, index) => {
-            const { title, description, date, cover } = post.data;
+            const { title, description, date, cover, lang } = post.data;
             const titleId = 'post-title-' + post.id;
 
             return (
               <li>
-                <a class:list={['blog-card', { 'with-cover': cover }]} href={sitePath('/blog/' + post.id + '/')} aria-labelledby={titleId}>
+                <a lang={lang} class:list={['blog-card', { 'with-cover': cover }]} href={sitePath('/blog/' + post.id + '/')} aria-labelledby={titleId}>
                   {cover && (
                     <div class:list={['blog-cover', { 'blog-cover--contain': cover.fit === 'contain' }]}>
                       <img src={sitePath(cover.src)} alt={cover.alt} loading={index === 0 ? 'eager' : 'lazy'} decoding="async" />

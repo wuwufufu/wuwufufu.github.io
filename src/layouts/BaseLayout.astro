@@ -27,6 +27,7 @@ const portrait = new URL(sitePath(site.portrait), canonical);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical.href} />
     <meta property="og:image" content={portrait.href} />
+    <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#content">Skip to content</a>

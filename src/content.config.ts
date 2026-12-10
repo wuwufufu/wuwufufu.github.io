@@ -14,6 +14,9 @@ const blog = defineCollection({
     date: z.coerce.date(),
     description: z.string().optional(),
     lead: z.string().optional(),
+    lang: z.enum(['en', 'zh-CN']).optional(),
+    toc: z.boolean().default(false),
+    benchmarkCanary: z.string().optional(),
     cover: z.object({
       src: z.string().startsWith('/'),
       alt: z.string(),
